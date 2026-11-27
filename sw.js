@@ -1,9 +1,8 @@
 /* Service worker — offline cache + versioned updates.
    VERSION and ASSETS are rewritten by tools/build.py on every build. */
-const VERSION = 'icons-da4a7e526e8a';
+const VERSION = '3caf12bfea5d';
 const ASSETS = [
  "./",
- "app-data.js",
  "app.css",
  "app.js",
  "data/docs/catechesi.json",
@@ -18,23 +17,15 @@ const ASSETS = [
  "data/docs/predicazione.json",
  "data/docs/seminari-maggiori.json",
  "data/docs/spiritualita.json",
+ "data/docs/ssvm-direzione-spirituale.json",
+ "data/docs/ssvm-scuole.json",
+ "data/docs/ssvm-vita-liturgica.json",
+ "data/docs/ssvm-vocazioni.json",
  "data/docs/vita-consacrata.json",
  "data/docs/vita-contemplativa.json",
  "data/docs/vita-fraterna.json",
  "data/docs/vita-liturgica.json",
  "data/docs/vocazioni.json",
- "data/img/missioni-popolari-html-1.png",
- "data/img/missioni-popolari-html-2.png",
- "data/img/missioni-popolari-html-3.png",
- "data/img/volume1-esercizi-1.png",
- "data/img/volume1-esercizi-2.png",
- "data/img/volume1-esercizi-3.png",
- "data/img/volume1-esercizi-4.png",
- "data/img/volume1-esercizi-5.png",
- "data/img/volume1-esercizi-6.png",
- "data/img/volume1-esercizi-7.png",
- "data/img/volume1-esercizi-8.png",
- "data/img/volume1-esercizi-9.png",
  "data/library.json",
  "data/search.json",
  "fonts/eb-garamond-latin-400-italic.woff2",
@@ -44,19 +35,17 @@ const ASSETS = [
  "fonts/source-serif-4-latin-400-italic.woff2",
  "fonts/source-serif-4-latin-400-normal.woff2",
  "fonts/source-serif-4-latin-600-normal.woff2",
- "icons/brand-192.png",
- "icons/brand-32.png",
- "icons/brand-512.png",
- "icons/brand-apple-180.png",
- "icons/brand-maskable-512.png",
- "icons/brand.svg",
+ "icons/apple-touch-icon.png",
+ "icons/icon-192.png",
+ "icons/icon-512.png",
+ "icons/icon-maskable-512.png",
  "index.html",
  "manifest.webmanifest",
  "robots.txt",
  "search-worker.js",
  "vendor/minisearch.js"
 ];
-const CACHE = 'ive-it-' + VERSION;
+const CACHE = 'dpit-' + VERSION;
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -67,7 +56,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('ive-it-') && k !== CACHE).map(k => caches.delete(k))))
+    caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('dpit-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

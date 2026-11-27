@@ -3,26 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Diritto Proprio IVE</title>
+<title>Diritto Proprio IVE · SSVM</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Costituzioni e Direttori dell’Istituto del Verbo Incarnato — lettura e ricerca offline.">
+<meta name="description" content="Costituzioni e Direttori dell’Istituto del Verbo Incarnato e delle Serve del Signore e della Vergine di Matará — lettura e ricerca offline.">
 <meta name="theme-color" content="#8E1B2B" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16130F" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Diritto IVE">
+<meta name="apple-mobile-web-app-title" content="Diritto IVE · SSVM">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icons/brand.svg" type="image/svg+xml" sizes="any">
-<link rel="icon" href="icons/brand-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="icons/brand-apple-180.png" sizes="180x180">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/eb-garamond-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 <script>
   // apply saved theme before first paint
   try {
-    var s = JSON.parse(localStorage.getItem('ive-it.settings') || '{}');
+    var s = JSON.parse(localStorage.getItem('dpit.settings') || '{}');
     if (s.theme && s.theme !== 'auto') document.documentElement.dataset.theme = s.theme;
     if (s.size) document.documentElement.style.setProperty('--read-size', s.size + 'px');
   } catch (e) {}
@@ -39,13 +38,13 @@
     <button class="icon-btn only-doc" id="btn-toc" aria-label="Indice" title="Indice">
       <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
     </button>
-    <a class="brand" href="#/" aria-label="Inizio">
+    <a class="brand" href="#/" aria-label="Home">
       <span class="brand-mark" aria-hidden="true">
-        <img src="icons/brand.svg" alt="" width="38" height="38">
+        <svg viewBox="0 0 32 32"><path d="M16 4v24M9 11h14" /></svg>
       </span>
       <span class="brand-text">
         <span class="brand-title">Diritto Proprio</span>
-        <span class="brand-sub">Istituto del Verbo Incarnato</span>
+        <span class="brand-sub">Istituto del Verbo Incarnato · Serve del Signore e della Vergine di Matará</span>
       </span>
     </a>
     <span class="doc-title only-doc" id="bar-doc-title"></span>
@@ -76,7 +75,7 @@
   </div>
   <form class="goto" id="goto-form" autocomplete="off">
     <label for="goto-n">Vai al numero</label>
-    <input id="goto-n" inputmode="text" autocapitalize="none" spellcheck="false" placeholder="es. 214a">
+    <input id="goto-n" inputmode="numeric" pattern="[0-9]*" placeholder="n.">
     <button type="submit" class="btn small">Vai</button>
   </form>
   <ol class="toc-list" id="toc-list"></ol>
@@ -95,7 +94,7 @@
       <div class="seg" id="seg-theme">
         <button data-v="auto">Automatico</button>
         <button data-v="light">Chiaro</button>
-        <button data-v="sepia">Seppia</button>
+        <button data-v="sepia">Sepia</button>
         <button data-v="dark">Scuro</button>
       </div>
     </div>
@@ -120,7 +119,7 @@
       <p id="offline-line" class="muted"></p>
       <div class="row-btns">
         <button class="btn" id="btn-update">Cerca aggiornamenti</button>
-        <button class="btn ghost" id="btn-install" hidden>Installa l’applicazione</button>
+        <button class="btn ghost" id="btn-install" hidden>Installa l’app</button>
       </div>
       <p id="ios-hint" class="muted small" hidden>Su iPhone/iPad: tocca <b>Condividi</b> e poi <b>Aggiungi alla schermata Home</b>.</p>
     </div>
@@ -132,7 +131,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app-data.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>

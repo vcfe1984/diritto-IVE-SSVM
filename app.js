@@ -1,4 +1,4 @@
-/* Diritto Proprio IVE — app */
+/* Diritto Proprio IVE · SSVM — app */
 (() => {
 'use strict';
 
@@ -8,8 +8,8 @@ const view = $('#view');
 const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const store = {
-  get(k, d) { try { const v = localStorage.getItem('ive-it.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
-  set(k, v) { try { localStorage.setItem('ive-it.' + k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  get(k, d) { try { const v = localStorage.getItem('dpit.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('dpit.' + k, JSON.stringify(v)); } catch (e) {} }
 };
 
 const HUES = { fund: '#8E1B2B', vida: '#2F5D7C', form: '#3D6B48', apos: '#9A6B1F', otros: '#6B5B73' };
@@ -85,16 +85,16 @@ function showHome() {
   view.innerHTML = `
   <div class="home">
     <section class="hero">
-      <div class="overline">Istituto del Verbo Incarnato</div>
+      <div class="overline">Istituto del Verbo Incarnato · Serve del Signore e della Vergine di Matará</div>
       <h1>Diritto Proprio</h1>
-      <p>Le Costituzioni e i Direttori dell’Istituto, da leggere, cercare e citare — anche offline.</p>
+      <p>Le Costituzioni e i Direttori dell’IVE e delle SSVM, per leggere, cercare e citare — anche offline.</p>
       <div class="ornament">${ICON.orn}</div>
       <form class="searchbox" id="home-search" role="search">
         ${ICON.search}
         <input type="search" id="home-q" placeholder="Cerca in ${LIB.docs.length} documenti…" autocomplete="off" enterkeyhint="search" aria-label="Cerca">
         <kbd>/</kbd>
       </form>
-      <div class="hint">Prova <code>obbedienza</code>, <code>"vita fraterna"</code> o <code>Const 254</code></div>
+      <div class="hint">Prova <code>obbedienza</code>, <code>"vita fraterna"</code> o <code>Cost 254</code></div>
       ${lm ? `<a class="continue" href="#/d/${lm.id}/${last.a || ''}">
         <span class="c-ico">${ICON.play}</span>
         <span><span class="c-s">Continua a leggere</span><br><span class="c-t">${esc(lm.title)}</span>${last.n ? ` <span class="c-s">· n. ${last.n}</span>` : ''}</span>
@@ -107,7 +107,8 @@ function showHome() {
       </section>`).join('')}
     <div class="foot">
       ${LIB.docs.length} documenti · ${totalArts.toLocaleString('it')} numeri · ${totalNotes.toLocaleString('it')} note<br>
-      Edizione italiana · versione ${esc(LIB.version)} · ${esc(LIB.built)}<br>
+      Edizione digitale ${esc(LIB.edition || '')} · versione ${esc(LIB.version)} · ${esc(LIB.built)}<br>
+      <span class="small">Edizioni digitali non ufficiali; per le citazioni formali si consulti il testo a stampa approvato.</span>
     </div>
   </div>`;
   const inp = $('#home-q');
@@ -118,8 +119,8 @@ function showHome() {
 
 function card(d, feature) {
   if (!d) return '';
-  const kicker = /^Direttorio/i.test(d.title) ? 'Direttorio' : d.group;
-  const name = d.title.replace(/^Direttorio (?:di|degli|delle)\s+/i, '');
+  const kicker = /^Direttorio/i.test(d.title) ? (d.institute === 'SSVM' ? 'Direttorio · SSVM' : 'Direttorio') : d.group;
+  const name = d.title.replace(/^Direttorio\s+(?:di|della|delle|degli|dei|del)\s+/i, '');
   const nm = name.charAt(0).toUpperCase() + name.slice(1);
   return `<a class="card${feature ? ' feature' : ''}" href="#/d/${d.id}" style="--hue:${d.hue}">
     <span class="k">${esc(kicker)}</span>
@@ -161,7 +162,7 @@ async function showDoc(id, anchor) {
             <h1 id="doc-h1">${esc(meta.title)}</h1>
             <div class="meta">${meta.articles ? `<span>${meta.articles} numeri</span>` : ''}<span>${meta.notes} note</span><span>Ed. ${esc(meta.edition || '')}</span></div>
           </header>
-          ${d.html}
+          ${meta.institute === 'SSVM' ? `<p class="source-notice">${esc(meta.status || '')}</p>` : ''}${d.html}
           <div class="doc-end">${ICON.orn.replace('<svg', '<svg style="width:16px;height:16px;margin:0 auto;fill:currentColor"')}</div>
           <nav class="doc-nav">
             ${prev ? `<a class="prev" href="#/d/${prev.id}"><small>Precedente</small><span>${esc(prev.title)}</span></a>` : ''}
@@ -254,10 +255,8 @@ function onScroll() {
       let act = null;
       for (const h of heads) { if (h.compareDocumentPosition(cur) & Node.DOCUMENT_POSITION_FOLLOWING || h === cur) act = h; else break; }
       $$('.toc-list a.active').forEach(a => a.classList.remove('active'));
-      const docData = DOCS.get(view.dataset.doc);
-      const activeId = act && (((docData && docData.tocAliases) || {})[act.id] || act.id);
-      if (activeId) $$(`.toc-list a[data-a="${activeId}"]`).forEach(a => { a.classList.add('active'); });
-      const sideA = activeId && $(`#side-toc a[data-a="${activeId}"]`);
+      if (act) $$(`.toc-list a[data-a="${act.id}"]`).forEach(a => { a.classList.add('active'); });
+      const sideA = act && $(`#side-toc a[data-a="${act.id}"]`);
       if (sideA) { const s = $('.reader-side'); const r = sideA.getBoundingClientRect(), sr = s.getBoundingClientRect(); if (r.top < sr.top + 40 || r.bottom > sr.bottom - 40) s.scrollTop += r.top - sr.top - sr.height / 3; }
       clearTimeout(saveT);
       saveT = setTimeout(() => {
@@ -283,7 +282,7 @@ function setupDocClicks() {
     if (fn) {
       e.preventDefault();
       const d = DOCS.get(view.dataset.doc); const note = d && d.notes[+fn.dataset.fn];
-      if (note != null) openPop(fn, `<div class="p-k">Nota ${esc(fn.textContent)}</div><div class="footnote-content">${note}</div>`);
+      if (note != null) openPop(fn, `<div class="p-k">Nota ${esc(fn.textContent)}</div>${note}`);
       return;
     }
     const img = e.target.closest('.doc img');
@@ -316,8 +315,8 @@ function articleMenu(p) {
   const link = location.href.split('#')[0] + `#/d/${meta.id}/${p.id}`;
   openPop(p.querySelector('.num'), `<div class="p-k">${esc(label)}</div>
     <div class="pop-actions">
-      <button data-act="cite">${ICON.copy}Copia testo con citazione</button>
-      <button data-act="link">${ICON.link}Copia link</button>
+      <button data-act="cite">${ICON.copy}Copia il testo con citazione</button>
+      <button data-act="link">${ICON.link}Copia il link</button>
       ${navigator.share ? `<button data-act="share">${ICON.share}Condividi…</button>` : ''}
       <button data-act="mark">${ICON.mark}${saved ? 'Rimuovi dai segnalibri' : 'Salva nei segnalibri'}</button>
     </div>`);
@@ -352,7 +351,7 @@ function closePop() { const p = $('#pop'); p.classList.remove('open'); p.setAttr
 /* ------------------------------------------------------------ bookmarks */
 function toggleMark(meta, p) {
   const i = marks.findIndex(m => m.d === meta.id && m.a === p.id);
-  if (i >= 0) { marks.splice(i, 1); toast('Segnalibro eliminato'); }
+  if (i >= 0) { marks.splice(i, 1); toast('Segnalibro rimosso'); }
   else {
     const t = articleText(p);
     marks.unshift({ d: meta.id, a: p.id, n: p.id.slice(1), t: t.length > 240 ? t.slice(0, 240) + '…' : t, at: Date.now() });
@@ -363,7 +362,7 @@ function toggleMark(meta, p) {
 }
 function markSaved() {
   const id = view.dataset.doc; if (!id) return;
-  $$('#doc .saved').forEach(p => p.classList.remove('saved'));
+  $$('#doc p.saved').forEach(p => p.classList.remove('saved'));
   for (const m of marks) if (m.d === id) { const el = document.getElementById(m.a); if (el) el.classList.add('saved'); }
 }
 function showMarks() {
@@ -371,69 +370,16 @@ function showMarks() {
   document.title = 'Segnalibri · ' + LIB.title;
   view.innerHTML = `<div class="page">
     <div class="page-head"><h1>Segnalibri</h1><span class="muted">${marks.length || ''}</span></div>
-    <div class="bookmark-tools">
-      <button class="btn" id="marks-export"${marks.length ? '' : ' disabled'}>Esporta backup</button>
-      <button class="btn ghost" id="marks-import">Importa backup</button>
-      <input type="file" id="marks-file" accept="application/json,.json" hidden aria-label="Seleziona un backup dei segnalibri">
-    </div>
-    <p class="muted small">Salva una copia dei segnalibri o trasferiscili su un altro dispositivo. L’importazione mantiene quelli già presenti.</p>
     ${marks.length ? `<ul class="results">${marks.map((m, i) => { const d = META.get(m.d); if (!d) return ''; return `
       <li class="mark-item"><a class="result" style="--hue:${d.hue}" href="#/d/${m.d}/${m.a}">
         <div class="r-top"><span class="r-doc">${esc(d.title)}</span>${m.n ? `<span class="r-n">${esc(m.n)}</span>` : ''}</div>
         <div class="snip">${esc(m.t)}</div></a>
         <button class="icon-btn rm" data-i="${i}" aria-label="Rimuovi"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`; }).join('')}</ul>`
-    : `<div class="empty"><div class="big">Nessun segnalibro</div>Tocca il numero di un paragrafo e scegli «Salva nei segnalibri».</div>`}
+    : `<div class="empty"><div class="big">Nessun segnalibro per ora</div>Tocca il numero di un articolo e scegli «Salva nei segnalibri».</div>`}
   </div>`;
   view.onclick = null;
   $$('.rm', view).forEach(b => b.addEventListener('click', e => { e.preventDefault(); marks.splice(+b.dataset.i, 1); store.set('marks', marks); showMarks(); }));
-  $('#marks-export').onclick = exportBookmarks;
-  $('#marks-import').onclick = () => $('#marks-file').click();
-  $('#marks-file').onchange = async e => {
-    const file = e.target.files[0]; if (!file) return;
-    try {
-      if (file.size > 5 * 1024 * 1024) throw new Error('Il file è troppo grande (massimo 5 MB).');
-      const rows = IVEData.parseBookmarkBackup(JSON.parse(await file.text()));
-      const result = IVEData.mergeBookmarks(marks, rows, m => {
-        const meta = META.get(m.d);
-        return !!meta && meta.paragraphs.includes(m.a.slice(1));
-      });
-      // Rebuild snippets from the library, rather than trusting imported text.
-      const added = result.bookmarks.slice(0, result.added);
-      const documents = new Map();
-      for (const id of new Set(added.map(m => m.d))) {
-        const data = await loadDoc(id);
-        documents.set(id, new DOMParser().parseFromString(data.html, 'text/html'));
-      }
-      for (const mark of added) {
-        const dom = documents.get(mark.d), paragraph = dom.getElementById(mark.a);
-        if (!paragraph) throw new Error('Un paragrafo del backup non è disponibile. Nessun segnalibro è stato modificato.');
-        const unit = paragraph.dataset.u;
-        const nodes = [...dom.querySelectorAll('[data-u]')].filter(n => n.dataset.u === unit);
-        const text = nodes.map(n => { const copy = n.cloneNode(true); copy.querySelectorAll('.num,sup').forEach(x => x.remove()); return copy.textContent.trim(); }).join('\n');
-        mark.t = text.length > 240 ? text.slice(0, 240) + '…' : text;
-      }
-      if (!result.added) {
-        toast(result.skipped ? 'Nessun nuovo segnalibro valido da importare.' : 'I segnalibri del backup sono già presenti.');
-        return;
-      }
-      if (!store.set('marks', result.bookmarks)) throw new Error('Impossibile salvare i segnalibri su questo dispositivo.');
-      marks = result.bookmarks;
-      markSaved();
-      if (currentKey === 'segnalibri') showMarks();
-      toast(`${result.added} ${result.added === 1 ? 'segnalibro importato' : 'segnalibri importati'}${result.duplicates ? ` · ${result.duplicates} duplicati ignorati` : ''}${result.skipped ? ` · ${result.skipped} non validi ignorati` : ''}`);
-    } catch (err) { toast(err instanceof SyntaxError ? 'Il file non è un backup JSON valido.' : (err.message || 'Impossibile importare il backup.')); }
-    finally { e.target.value = ''; }
-  };
   window.scrollTo(0, 0);
-}
-function exportBookmarks() {
-  const backup = { format: 'ive-it-bookmarks', version: 1, exportedAt: new Date().toISOString(), bookmarks: marks };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }));
-  const link = document.createElement('a'); link.href = url;
-  link.download = 'segnalibri-ive-' + new Date().toISOString().slice(0, 10) + '.json';
-  document.body.append(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast('Backup dei segnalibri esportato');
 }
 
 /* ------------------------------------------------------------ search */
@@ -463,19 +409,19 @@ function showSearch(params) {
   document.title = 'Cerca · ' + LIB.title;
   if (params.has('q')) S.q = params.get('q');
   if (params.has('d')) S.filter = params.get('d') || 'all';
-  const opts = LIB.order.map(id => `<option value="${id}"${S.filter === id ? ' selected' : ''}>${esc(META.get(id).title)}</option>`).join('');
+  const opts = LIB.order.map(id => `<option value="${id}"${S.filter === id ? ' selected' : ''}>${esc(META.get(id).title)}${META.get(id).institute ? ' · ' + META.get(id).institute : ''}</option>`).join('');
   view.innerHTML = `<div class="search">
     <form class="searchbox" id="s-form" role="search">
       ${ICON.search}
-      <input type="search" id="s-q" placeholder="Parole, «frase esatta» o numero (Const 254)" autocomplete="off" enterkeyhint="search" aria-label="Cerca" value="${esc(S.q)}">
+      <input type="search" id="s-q" placeholder="Parole, «frase esatta» o numero (Cost 254)" autocomplete="off" enterkeyhint="search" aria-label="Cerca" value="${esc(S.q)}">
       <button type="button" class="clear" id="s-clear" aria-label="Cancella"${S.q ? '' : ' hidden'}><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </form>
     <div class="filters" id="s-filters">
       <button class="chip" data-f="all">Tutti</button>
-      ${LIB.groups.map(g => `<button class="chip" data-f="g:${g.id}">${esc(g.title)}</button>`).join('')}
+      ${(LIB.institutes || []).map(i => `<button class="chip" data-f="i:${i}">${esc(i)}</button>`).join('')}
       <select id="s-doc" aria-label="Documento"><option value="">Un documento…</option>${opts}</select>
     </div>
-    <div class="res-meta"><span id="res-status"></span><label><input type="checkbox" id="s-notes"${S.notes ? ' checked' : ''}> Includi note</label></div>
+    <div class="res-meta"><span id="res-status"></span><label><input type="checkbox" id="s-notes"${S.notes ? ' checked' : ''}> Includi le note</label></div>
     <div id="s-results"></div>
   </div>`;
   const inp = $('#s-q');
@@ -501,28 +447,28 @@ function syncURL() {
 }
 function filterDocs() {
   if (S.filter === 'all') return null;
+  if (S.filter.startsWith('i:')) { const i = S.filter.slice(2); return LIB.order.filter(id => META.get(id).institute === i); }
   if (S.filter.startsWith('g:')) { const g = LIB.groups.find(g => 'g:' + g.id === S.filter); return g ? g.docs : null; }
   return [S.filter];
 }
 
-const ALIASES = { c: 'costituzioni', const: 'costituzioni', cost: 'costituzioni', cons: 'costituzioni', costituzioni: 'costituzioni', de: 'spiritualita', desp: 'spiritualita', 'dir esp': 'spiritualita', spiritualita: 'spiritualita' };
+const ALIASES = { c: 'costituzioni', cost: 'costituzioni', costituzioni: 'costituzioni', ds: 'spiritualita', dsp: 'spiritualita', 'dir sp': 'spiritualita', spiritualita: 'spiritualita' };
 function detectJump(q) {
-  const m = q.trim().match(/^(.*?)[\s,]*(?:n\.?\s*º?|nº|n°|no\.|#)?\s*\[?(\d{1,4}[a-z]?)\]?\s*$/i);
+  const m = q.trim().match(/^(.*?)[\s,]*(?:n\.?\s*º?|nº|n°|no\.|#)?\s*\[?(\d{1,3})\]?\s*$/i);
   if (!m) return null;
   const name = fold(m[1]).replace(/\./g, ' ').replace(/\s+/g, ' ').trim();
-  const n = IVEData.parseParagraphReference(m[2]);
-  if (!n) return null;
+  const n = m[2];
   let id = null;
   if (!name) { const fd = filterDocs(); if (fd && fd.length === 1) id = fd[0]; else return null; }
   else if (ALIASES[name]) id = ALIASES[name];
   else {
-    const nm = name.replace(/^(direttorio|dir)( di| degli| delle)?\s*/, '');
+    const nm = name.replace(/^(direttorio|dir)\s*(?:di|della|delle|degli|dei|del)?\s*/, '');
     if (nm.length < 2) return null;
-    id = LIB.order.find(i => fold(META.get(i).title.replace(/^Direttorio (?:di|degli|delle)\s+/i, '')).startsWith(nm)) ||
+    id = LIB.order.find(i => fold(META.get(i).title.replace(/^Direttorio\s+(?:di|della|delle|degli|dei|del)\s+/i, '')).startsWith(nm)) ||
          LIB.order.find(i => fold(META.get(i).title).includes(nm));
   }
   const d = id && META.get(id);
-  if (!d || !d.paragraphs.includes(n)) return null;
+  if (!d || !(d.numbers || []).includes(+n)) return null;
   return { id, n, d };
 }
 
@@ -533,11 +479,11 @@ async function runSearch() {
   if (!q) {
     st.textContent = '';
     box.innerHTML = `<div class="empty"><div class="big">Cerca in tutto il Diritto Proprio</div>
-      Scrivi una o più parole. Accenti e maiuscole non influiscono sulla ricerca.
+      Scrivi una o più parole. Accenti e maiuscole vengono ignorati.
       <div class="tips">
         <div class="tip"><code>povertà voto</code><br>tutte le parole, in qualsiasi ordine</div>
         <div class="tip"><code>"vita fraterna"</code><br>frase esatta tra virgolette</div>
-        <div class="tip"><code>Const 254</code> · <code>Vocazioni 12</code><br>vai direttamente a un numero</div>
+        <div class="tip"><code>Cost 254</code> · <code>Direzione 12</code><br>vai direttamente a un numero</div>
         <div class="tip"><code>LG 31</code> · <code>Giovanni Paolo</code><br>cerca anche nelle note</div>
       </div></div>`;
     return;
@@ -547,22 +493,22 @@ async function runSearch() {
   delete st.dataset.wait;
   if (S.q.trim() !== q || !$('#s-results')) return;
   const jump = detectJump(q);
-  st.textContent = r.total ? `${r.total.toLocaleString('it')} risultat${r.total === 1 ? 'o' : 'i'}` : '';
+  st.textContent = r.total ? `${r.total.toLocaleString('it')} ${r.total === 1 ? 'risultato' : 'risultati'}` : '';
   let html = '';
   if (jump) html += `<a class="jump" href="#/d/${jump.id}/n${jump.n}">${ICON.arrow}<span>Vai a <b>${esc(jump.d.title)}, n. ${jump.n}</b></span></a>`;
-  if (!r.total && !jump) html += `<div class="empty"><div class="big">Nessun risultato</div>Prova con meno parole, una parola diversa o «Tutti» i documenti.</div>`;
+  if (!r.total && !jump) html += `<div class="empty"><div class="big">Nessun risultato</div>Prova con meno parole, un’altra forma della parola, o «Tutti» i documenti.</div>`;
   html += `<ul class="results">${r.results.map((x, i) => {
     const d = META.get(x.d);
     return `<li><a class="result" style="--hue:${d.hue}" href="#/d/${x.d}/${x.a}" data-i="${i}">
       <div class="r-top"><span class="r-doc">${esc(d.title)}</span>${x.n ? `<span class="r-n">${x.n}</span>` : ''}${x.h ? `<span class="r-h">${esc(x.h)}</span>` : ''}</div>
       <div class="snip">${x.s}${x.fs ? `<span class="fnote">Nota: ${x.fs}</span>` : ''}</div></a></li>`;
   }).join('')}</ul>`;
-  if (r.total > r.results.length) html += `<button class="btn more" id="s-more">Mostra altri (${(r.total - r.results.length).toLocaleString('it')})</button>`;
+  if (r.total > r.results.length) html += `<button class="btn more" id="s-more">Mostra altro (${(r.total - r.results.length).toLocaleString('it')})</button>`;
   box.innerHTML = html;
   box.onclick = e => {
     const a = e.target.closest('a.result'); if (!a) return;
     const x = r.results[+a.dataset.i];
-    pendingHL = x.u < 0 ? null : { u: x.u, terms: r.terms, phrases: r.phrases };
+    pendingHL = { u: x.u, terms: r.terms, phrases: r.phrases };
   };
   const more = $('#s-more'); if (more) more.onclick = () => { S.limit += 100; runSearch(); };
 }
@@ -586,16 +532,10 @@ function setupChrome() {
   $('#toc-list').addEventListener('click', e => { if (e.target.closest('a')) closeAll(); });
   $('#goto-form').addEventListener('submit', e => {
     e.preventDefault();
-    const input = $('#goto-n');
-    const n = IVEData.parseParagraphReference(input.value);
-    const meta = META.get(view.dataset.doc);
-    if (!n || !meta || !meta.paragraphs.includes(n)) {
-      input.setCustomValidity('Inserisci un numero presente nel documento, per esempio 2a o 214a.'); input.reportValidity(); return;
-    }
-    input.setCustomValidity(''); closeAll(); input.value = '';
-    go(`#/d/${view.dataset.doc}/n${n}`);
+    const n = $('#goto-n').value.trim(); if (!n) return;
+    closeAll(); $('#goto-n').value = '';
+    go(`#/d/${view.dataset.doc}/n${parseInt(n, 10)}`);
   });
-  $('#goto-n').addEventListener('input', e => e.target.setCustomValidity(''));
   document.addEventListener('click', e => { if (!e.target.closest('#pop') && !e.target.closest('sup.fn') && !e.target.closest('.num')) closePop(); });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeAll(); return; }
@@ -640,8 +580,8 @@ async function openSettings() {
   $('#about-line').textContent = `${LIB.docs.length} documenti · versione ${LIB.version} (${LIB.built})`;
   let off = 'Modalità offline non disponibile in questo browser.';
   if ('caches' in window) {
-    const keys = (await caches.keys()).filter(k => k.startsWith('ive-it-'));
-    off = keys.length ? '✓ Tutti i contenuti sono salvati per la lettura offline.' : 'Salvataggio dei contenuti per la lettura offline…';
+    const keys = (await caches.keys()).filter(k => k.startsWith('ive-'));
+    off = keys.length ? '✓ Tutto il contenuto è salvato per l’uso offline.' : 'Salvataggio del contenuto per l’uso offline…';
   }
   $('#offline-line').textContent = off;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
@@ -667,7 +607,7 @@ function setupSW() {
   if (!('serviceWorker' in navigator)) { $('#btn-update').onclick = () => location.reload(); return; }
   const firstInstall = !navigator.serviceWorker.controller;
   navigator.serviceWorker.register('sw.js').then(reg => {
-    const offer = w => toast('È disponibile una nuova versione dei contenuti.', 'Aggiorna', () => w.postMessage('skipWaiting'), true);
+    const offer = w => toast('È disponibile una nuova versione del contenuto.', 'Aggiorna', () => w.postMessage('skipWaiting'), true);
     if (reg.waiting && navigator.serviceWorker.controller) offer(reg.waiting);
     reg.addEventListener('updatefound', () => {
       const nw = reg.installing;
@@ -684,14 +624,14 @@ function setupSW() {
       setTimeout(() => {
         b.disabled = false; b.textContent = 'Cerca aggiornamenti';
         if (reg.waiting) { closeAll(); offer(reg.waiting); }
-        else if (reg.installing) { closeAll(); toast('Download della nuova versione…'); }
-        else toast(navigator.onLine ? 'Hai già la versione più recente' : 'Offline: riprova più tardi');
+        else if (reg.installing) { closeAll(); toast('Scaricamento della nuova versione…'); }
+        else toast(navigator.onLine ? 'Hai già l’ultima versione' : 'Offline: riprova più tardi');
       }, 1200);
     };
     // check periodically and when the app comes back to the foreground
     setInterval(() => reg.update().catch(() => {}), 60 * 60 * 1000);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') reg.update().catch(() => {}); });
-  }).catch(() => { $('#btn-update').onclick = () => location.reload(); });
+  });
   let reloading = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (!firstInstall && !reloading) { reloading = true; location.reload(); } });
 }

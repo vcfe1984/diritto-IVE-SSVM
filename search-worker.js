@@ -1,7 +1,7 @@
 /* Full-text search worker — MiniSearch over article-level units. */
 importScripts('vendor/minisearch.js');
 
-const STOP = new Set(('a ad al allo alla alle agli ai anche che chi ci come con da dal dalla dalle dei del della delle degli di e ed è era gli ha hai hanno ho i il in io la le lo ma mi ne nei nel nella nelle no non noi o per più poi quale quando se sei si sia siamo sono su sul sulla tra tu un una uno vi voi').split(' '));
+const STOP = new Set(["a", "ad", "al", "alla", "alle", "allo", "agli", "ai", "anche", "avere", "che", "chi", "ci", "come", "con", "contro", "cui", "da", "dal", "dalla", "dalle", "dei", "del", "della", "delle", "dello", "degli", "di", "dove", "e", "ed", "era", "essere", "fra", "gli", "ha", "hanno", "ho", "i", "il", "in", "io", "la", "le", "lo", "loro", "lui", "ma", "mi", "mia", "mio", "ne", "nei", "nel", "nella", "nelle", "nello", "non", "noi", "nostra", "nostre", "nostri", "nostro", "o", "per", "perché", "però", "più", "quale", "quali", "quando", "quanto", "quella", "quelle", "quelli", "quello", "questa", "queste", "questi", "questo", "se", "sei", "si", "sia", "siamo", "sono", "su", "sua", "sue", "sui", "sul", "sulla", "sulle", "suo", "suoi", "tra", "tu", "tua", "tue", "tuo", "tuoi", "un", "una", "uno", "vi", "voi"]);
 
 const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 // same length as input → positions map 1:1 back to the original text
