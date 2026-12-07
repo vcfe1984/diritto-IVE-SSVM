@@ -1,6 +1,6 @@
 /* Service worker — offline cache + versioned updates.
    VERSION and ASSETS are rewritten by tools/build.py on every build. */
-const VERSION = '3caf12bfea5d';
+const VERSION = '2fca8f25bbad';
 const ASSETS = [
  "./",
  "app.css",
@@ -17,8 +17,10 @@ const ASSETS = [
  "data/docs/predicazione.json",
  "data/docs/seminari-maggiori.json",
  "data/docs/spiritualita.json",
+ "data/docs/ssvm-costituzioni.json",
  "data/docs/ssvm-direzione-spirituale.json",
  "data/docs/ssvm-scuole.json",
+ "data/docs/ssvm-spiritualita.json",
  "data/docs/ssvm-vita-liturgica.json",
  "data/docs/ssvm-vocazioni.json",
  "data/docs/vita-consacrata.json",

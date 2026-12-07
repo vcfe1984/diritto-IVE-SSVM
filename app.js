@@ -452,7 +452,7 @@ function filterDocs() {
   return [S.filter];
 }
 
-const ALIASES = { c: 'costituzioni', cost: 'costituzioni', costituzioni: 'costituzioni', ds: 'spiritualita', dsp: 'spiritualita', 'dir sp': 'spiritualita', spiritualita: 'spiritualita' };
+const ALIASES = { c: 'costituzioni', cost: 'costituzioni', costituzioni: 'costituzioni', ds: 'spiritualita', dsp: 'spiritualita', 'dir sp': 'spiritualita', spiritualita: 'spiritualita', cs: 'ssvm-costituzioni', 'c ssvm': 'ssvm-costituzioni', dss: 'ssvm-spiritualita', 'ds ssvm': 'ssvm-spiritualita' };
 function detectJump(q) {
   const m = q.trim().match(/^(.*?)[\s,]*(?:n\.?\s*º?|nº|n°|no\.|#)?\s*\[?(\d{1,3})\]?\s*$/i);
   if (!m) return null;
